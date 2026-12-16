@@ -1,0 +1,173 @@
+/* ==========================================================
+   skin-terminal.css — skin. Auto-discovered (any css/skin-*.css). Loads AFTER styles.css:
+   <link rel="stylesheet" href="styles.css">
+   <link rel="stylesheet" href="skin-NAME.css">
+   Dark = soft slate & sky-blue. Light = clean crisp slate & cool gray.
+   ========================================================== */
+
+:root{
+  --bg:#f6f7f9;--panel:#ffffff;--panel2:#eef0f4;--line:#d0d5dd;--text:#1d2433;--mut:#667085;
+  --acc:#2563eb;--onacc:#ffffff;--ok:#15803d;--warn:#b45309;--bad:#dc2626;
+  --inp:#ffffff;--dot:#dfe3eb;
+  --tS:28%;--tL:92%;--cS:60%;--cL:38%;
+  --shadow:transparent;--ov:rgba(29,36,51,.55);
+  --vpbg:none;
+  --mono:"JetBrains Mono","Fira Code","Cascadia Code",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+html[data-theme=dark]{
+  /* Lifted from pure black to a soft, low-strain slate */
+  --bg:#161922;--panel:#1c202b;--panel2:#232836;--line:#32394d;--text:#dce2f0;--mut:#7f89a3;
+  --acc:#6cb6ff;--onacc:#11151c;--ok:#56d364;--warn:#e3b341;--bad:#f85149;
+  --inp:#12151c;--dot:#282e3d;
+  --tS:45%;--tL:16%;--cS:65%;--cL:55%;
+  --shadow:transparent;--ov:rgba(14,17,23,.80);
+  --vpbg:none;
+}
+
+/* ---------- global: mono everything, sharp corners, no shadows ---------- */
+html,body,button,input,select,textarea{font-family:var(--mono)!important}
+html,body{font-size:14px;line-height:1.55;letter-spacing:0}
+*{border-radius:0!important;box-shadow:none!important;text-shadow:none}
+html[data-theme=dark] body{text-shadow:0 0 6px rgba(108,182,255,.15)}
+::selection{background:var(--acc);color:var(--onacc)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--line);border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--acc)}
+
+/* CRT scanlines (dialed back for eye comfort) */
+body::after{content:"";position:fixed;inset:0;z-index:999;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.0) 0,rgba(0,0,0,.0) 2px,rgba(0,0,0,.07) 3px);opacity:.35}
+html:not([data-theme=dark]) body::after{opacity:.08}
+@media(prefers-reduced-motion:reduce){body::after{display:none}}
+
+/* ---------- buttons & inputs ---------- */
+button{background:transparent;border:1px solid var(--line);color:var(--text);padding:5px 10px}
+button:hover:not(:disabled){border-color:var(--acc);color:var(--acc);background:var(--panel2)}
+button.primary,#nubMenu button.primary{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:700;background-image:none}
+button.primary:hover:not(:disabled){background:transparent;color:var(--acc)}
+input[type=text],input[type=password],input[type=number],select,textarea{background:var(--inp);border:1px solid var(--line);padding:7px 9px;caret-color:var(--acc)}
+input:focus,textarea:focus,select:focus{outline:1px solid var(--acc);outline-offset:0;border-color:var(--acc)}
+textarea::placeholder,input::placeholder{color:var(--mut);opacity:.8}
+
+/* ---------- top bar ---------- */
+#top{height:52px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:var(--acc)!important;font-weight:700;text-transform:lowercase}
+.brand::before{content:"~/ "; color:var(--mut)}
+.brand::after{content:"█";margin-left:4px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.brand::after{animation:none}}
+.subj b{color:var(--acc)}
+.subj::before{content:"$ ";color:var(--mut)}
+#prog{background:transparent;border:1px solid var(--line)}
+#prog::before{content:"> ";color:var(--acc)}
+.tok .bar{height:8px;border:1px solid var(--line);background:transparent}
+#moreMenu,#menu,#nubMenu{border:1px solid var(--acc);background:var(--panel)}
+#moreMenu button,#menu button{border:0}
+#stows button{background:transparent}
+
+/* ---------- map ---------- */
+#vp{background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:24px 24px}
+.vhint{font-size:11px}
+.vhint::before{content:"# "}
+
+/* nodes: outlined boxes, bracketed feel */
+.node{border:1px solid var(--c);border-left-width:4px;background:hsl(var(--hue) var(--tS) var(--tL))}
+.node:hover{transform:none;outline:1px solid var(--c);outline-offset:2px}
+.node .t{font-size:12.5px;letter-spacing:0}
+.node .m{font-size:10.5px}
+.node .st{border:1px solid var(--panel);width:20px;height:20px;top:-6px;right:-6px;font-size:11px}
+.node .tog{border:1px solid var(--c);background:var(--panel)}
+.node.d1{background:var(--c);color:var(--onacc);border-color:var(--c)}
+.node.d1 .m,.node.d0 .m{color:var(--onacc);opacity:.85}
+.node.d1.progress{color:#1a1000}
+.node.d0{background:var(--acc);background-image:none;color:var(--onacc);border:1px solid var(--acc);border-left-width:4px}
+.node.d0 .t{font-size:15px}
+.node.d0 .t::before{content:"> "}
+.node.sel{outline:2px solid var(--acc);outline-offset:2px}
+.node.rec{outline:2px dashed var(--warn);outline-offset:3px}
+.node .bar{background:rgba(130,145,175,.3);height:3px}
+
+/* ---------- sidebar page ---------- */
+#panel{border-left:1px solid var(--line)}
+#panel:not(.teacher) h2{font-size:22px}
+#panel:not(.teacher) h2::before{content:"# ";color:var(--mut)}
+#panel .crumb{color:var(--mut)}
+.md h1::before{content:"# ";color:var(--mut)}
+.md h2::before{content:"## ";color:var(--mut)}
+.md h3::before{content:"### ";color:var(--mut)}
+.md h1,.md h2,.md h3{font-weight:700}
+.lesson{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--acc)}
+.lesson .md h2,.lesson .mh{color:var(--acc)}
+.md blockquote{border-left:2px solid var(--acc)}
+.md blockquote::before{content:""}
+.md code{background:var(--inp);border:1px solid var(--line);color:var(--acc)}
+.md pre{background:var(--inp);border:1px solid var(--line);border-left:3px solid var(--acc)}
+.md pre code{color:var(--text)}
+.md th{background:var(--panel2);color:var(--acc)}
+.md li::marker{color:var(--acc)}
+.explain{background:var(--panel2);border:1px solid var(--line)}
+.badge{background:transparent;border:1px solid var(--line)}
+.badge::before{content:"["}.badge::after{content:"]"}
+.label{letter-spacing:.08em}
+.label::before{content:"// ";color:var(--acc)}
+
+/* segmented / tabs / pills: terminal tabs */
+.seg button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.seg button.on.progress{background:var(--warn);border-color:var(--warn);color:#1a1000}
+.seg button.on.done{background:var(--ok);border-color:var(--ok);color:var(--onacc)}
+.tabs button{border:1px solid var(--line);padding:4px 12px}
+.tabs button.on,.pill.on{background:var(--acc)!important;background-image:none!important;color:var(--onacc)!important;border-color:var(--acc)!important}
+.pill{background:transparent;border:1px solid var(--line)}
+.pill:hover{border-color:var(--acc);color:var(--acc)}
+.fchip{border:1px solid var(--line)}
+
+/* nub tab */
+#nubTab{border:1px solid var(--line);border-right:0;background:var(--panel);letter-spacing:.12em}
+
+/* ---------- chat ---------- */
+.thead{border-bottom:1px solid var(--line)}
+.msg{font-size:14px}
+.msg.u{background:transparent;color:var(--text);border:1px solid var(--acc);white-space:pre-wrap}
+.msg.u::before{content:"you@learn:~$ ";color:var(--acc);font-weight:700}
+.msg.a{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--acc)}
+.msg.err{border:1px solid var(--bad);color:var(--bad)}
+.msg.err::before{content:"ERR: ";font-weight:700}
+.msg.think{border:1px dashed var(--line)}
+.msg.think::after{content:"█";margin-left:4px;animation:blink 1s steps(1) infinite}
+.tnote{color:var(--mut)}
+.tbar{border-top:1px solid var(--line)}
+.tin{caret-color:var(--acc)}
+.tchips button{border:1px solid var(--line);font-size:11.5px}
+.tchips button::before{content:"$ ";color:var(--mut)}
+
+/* ---------- quick chat & fab ---------- */
+/* hexagonal blob (flat-top). clip-path also clips borders and shadows, so the hover outline is drawn by an inset hexagon */
+#quick{border:1px solid var(--acc);background:var(--panel);animation:none}
+#quick .qhead{background:var(--panel2);border-bottom:1px solid var(--line)}
+#quick .qhead b::before{content:"> ";color:var(--acc)}
+
+/* ---------- dialogs, toasts, misc ---------- */
+.overlay{backdrop-filter:none}
+.card{background:var(--panel);border:1px solid var(--acc)}
+.card h1::before{content:"> ";color:var(--acc)}
+.card p{color:var(--mut)}
+.toast{border:1px solid var(--line);border-left:3px solid var(--acc);background:var(--panel)}
+.toast.err{border-color:var(--bad)}
+#recs{border:1px solid var(--warn);background:var(--panel)}
+#recs h4::before{content:"! ";color:var(--warn)}
+.quiz .qq{border:1px solid var(--line)}
+.quiz .qq.ok{border-color:var(--ok)}.quiz .qq.bad{border-color:var(--bad)}
+.trow.now{border-color:var(--acc)}
+.tnum{border:1px solid var(--line);background:transparent}
+.fig img,.vizfr,.lb img,.uimgs img,.athumb{border:1px solid var(--line)}
+#divider:hover,body.resizing #divider{background:linear-gradient(90deg,transparent 3px,var(--acc) 3px,var(--acc) 5px,transparent 5px)}
+
+/* ---------- warm amber variant (html[data-skin=amber], set by skins.js) ---------- */
+html[data-skin=amber]{--acc:#b45309;--ok:#15803d;--warn:#c2410c;--onacc:#ffffff}
+html[data-skin=amber][data-theme=dark]{
+  --bg:#1c1917;--panel:#24201d;--panel2:#2d2824;--line:#443d37;--text:#ede8e1;--mut:#9c9288;
+  --acc:#f59e0b;--onacc:#1c1917;--ok:#4ade80;--warn:#fb923c;--bad:#f87171;
+  --inp:#171412;--dot:#36302b;--ov:rgba(20,18,16,.80);
+}
+html[data-skin=amber][data-theme=dark] body{text-shadow:0 0 6px rgba(245,158,11,.15)}

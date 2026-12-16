@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+!.env.example
+data/
+# private add-ons live in their own repos
+addons/
+*.zip

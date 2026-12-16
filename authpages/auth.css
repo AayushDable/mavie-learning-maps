@@ -1,0 +1,50 @@
+:root{--bg:#f4f5fb;--panel:#fff;--panel2:#eef0fa;--line:#dde1f0;--text:#1d2340;--mut:#6b7391;--acc:#6a5cff;--ok:#19b37a;--warn:#f59e0b;--bad:#ef4444;--inp:#fff;--shadow:rgba(60,70,140,.2)}
+:root[data-theme=dark]{--bg:#0e1014;--panel:#161920;--panel2:#1d212a;--line:#2b303c;--text:#e7e9ee;--mut:#8d95a8;--acc:#7f8cff;--ok:#3ecf8e;--warn:#f5b942;--bad:#ff6b6b;--inp:#0b0d11;--shadow:rgba(0,0,0,.5)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{background-image:radial-gradient(900px 520px at 12% 8%,rgba(106,92,255,.14),transparent 62%),radial-gradient(800px 520px at 92% 96%,rgba(208,92,255,.12),transparent 62%)}
+.wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.wrap.top{align-items:flex-start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;width:min(420px,100%);box-shadow:0 20px 50px var(--shadow)}
+.card.wide{width:min(900px,100%)}
+.brand{font-weight:700;font-size:15px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+h1{margin:0 0 6px;font-size:22px;letter-spacing:-.01em}
+p{color:var(--mut);margin:6px 0 14px}
+label{display:block;margin:14px 0 5px;color:var(--mut);font-size:13px}
+input,select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--inp);color:var(--text);font:inherit}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+input.code{font:500 24px/1 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.35em;text-align:center;padding:12px 8px}
+button{font:inherit;cursor:pointer;padding:9px 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.55;cursor:default}
+button.primary{background:linear-gradient(135deg,#6a5cff,#d05cff);color:#fff;border-color:transparent;font-weight:600}
+button.danger{color:var(--bad)}
+button.full{width:100%;margin-top:18px;padding:11px}
+button.link{background:none;border:0;color:var(--mut);padding:6px 0;text-decoration:underline;font-size:13px}
+.err{color:var(--bad);font-size:13px;margin-top:10px;min-height:18px}
+.ok{color:var(--ok)}
+.note{font-size:12px;color:var(--mut);margin-top:6px}
+.qr{display:block;margin:12px auto;border-radius:10px;background:#fff;padding:6px;width:220px;height:220px}
+.secret{font:500 14px "JetBrains Mono",ui-monospace,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;text-align:center;word-break:break-all;user-select:all}
+.codes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0;font:500 14px "JetBrains Mono",ui-monospace,monospace}
+.codes span{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:7px 9px;text-align:center;user-select:all}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+header.bar{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+header.bar h1{margin:0;flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mut);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.tablewrap{overflow-x:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;border:1px solid var(--line);background:var(--panel2)}
+.pill.admin{color:var(--acc);border-color:var(--acc)}
+.pill.off{color:var(--bad);border-color:var(--bad)}
+.pill.good{color:var(--ok);border-color:var(--ok)}
+.pill.warn{color:var(--warn);border-color:var(--warn)}
+td.acts{white-space:nowrap;text-align:right}
+td.acts button{padding:5px 9px;font-size:13px;margin-left:4px}
+.box{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+.box h2{margin:0 0 8px;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.card{padding:20px}}
+.pw{font:600 16px "JetBrains Mono",ui-monospace,monospace;background:var(--panel);border:1px dashed var(--acc);border-radius:8px;padding:10px;margin:8px 0;word-break:break-all;user-select:all}
