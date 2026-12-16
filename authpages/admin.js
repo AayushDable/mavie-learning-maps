@@ -5,7 +5,7 @@ let me = null, roles = ['user', 'admin'], users = [], notice = null;
 const fmtDate = s => s ? new Date(s).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'never';
 
 async function load() {
-  const [m, l] = await Promise.all([api('GET', '/api/auth/me'), api('GET', '/api/admin/users')]);
+  const [m, l] = await Promise.all([api('GET', 'api/auth/me'), api('GET', 'api/admin/users')]);
   me = m.user; users = l.users; roles = l.roles; draw();
 }
 
@@ -25,7 +25,7 @@ function createForm() {
   const err = h('div', { class: 'err', role: 'alert' });
   const btn = h('button', { class: 'primary', type: 'submit' }, 'Create account');
   return h('form', { class: 'box', onsubmit: guarded(btn, err, async () => {
-    const r = await api('POST', '/api/admin/users', { username: name.value, role: role.value, password: pw.value || undefined });
+    const r = await api('POST', 'api/admin/users', { username: name.value, role: role.value, password: pw.value || undefined });
     notice = tempPasswordBox(`Account “${r.user.username}” created. Temporary password:`, r.temporaryPassword);
     await load();
   }) },
@@ -48,7 +48,7 @@ function act(label, fn, cls = '') {
 }
 
 function row(u) {
-  const self = u.id === me.id, path = '/api/admin/users/' + u.id;
+  const self = u.id === me.id, path = 'api/admin/users/' + u.id;
   const buttons = [];
   if (!self) {
     buttons.push(act(u.role === 'admin' ? 'Make basic' : 'Make admin', async () => {
@@ -95,8 +95,8 @@ function draw() {
   card.replaceChildren(
     h('header', { class: 'bar' },
       h('h1', {}, 'Users'),
-      h('a', { href: '/' }, h('button', { type: 'button' }, '← Back to the app')),
-      h('a', { href: '/account' }, h('button', { type: 'button' }, 'My account')),
+      h('a', { href: './' }, h('button', { type: 'button' }, '← Back to the app')),
+      h('a', { href: 'account' }, h('button', { type: 'button' }, 'My account')),
       h('button', { type: 'button', onclick: signOut }, 'Sign out')),
     notice, createForm(),
     h('div', { class: 'tablewrap' }, h('table', {},
@@ -104,4 +104,4 @@ function draw() {
       h('tbody', {}, users.map(row)))));
 }
 
-load().catch(e => { if (e.status === 401 || e.status === 403) location.href = '/login'; else card.textContent = e.message; });
+load().catch(e => { if (e.status === 401 || e.status === 403) location.href = 'login'; else card.textContent = e.message; });

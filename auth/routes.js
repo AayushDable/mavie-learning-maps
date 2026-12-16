@@ -76,11 +76,11 @@ export const loadSession = ah(async (req, res, next) => {
 });
 const isFull = req => req.session && req.session.stage === 'full' && req.user;
 
-// For API routes: JSON 401. For pages: redirect to /login.
+// For API routes: JSON 401. For pages: redirect to login.
 export const requireAuthApi = (req, res, next) =>
   isFull(req) ? next() : fail(res, 401, 'Please sign in.', { code: 'AUTH' });
 export const requireAuthPage = (req, res, next) =>
-  isFull(req) ? next() : res.redirect('/login');
+  isFull(req) ? next() : res.redirect('login');
 export const requirePerm = perm => (req, res, next) =>
   !isFull(req) ? fail(res, 401, 'Please sign in.', { code: 'AUTH' })
     : can(req.user, perm) ? next() : fail(res, 403, 'You do not have permission to do that.', { code: 'FORBIDDEN' });
@@ -129,9 +129,9 @@ export function mountAuth(app) {
   const noStore = (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); };
   const authCsp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
   const page = file => (req, res) => { res.set('Content-Security-Policy', authCsp); res.sendFile(path.join(PAGES, file)); };
-  app.get('/login', noStore, (req, res, next) => (isFull(req) ? res.redirect('/') : next()), page('login.html'));
+  app.get('/login', noStore, (req, res, next) => (isFull(req) ? res.redirect('./') : next()), page('login.html'));
   app.get('/account', noStore, requireAuthPage, page('account.html'));
-  app.get('/admin', noStore, requireAuthPage, (req, res, next) => (can(req.user, 'users:manage') ? next() : res.redirect('/')), page('admin.html'));
+  app.get('/admin', noStore, requireAuthPage, (req, res, next) => (can(req.user, 'users:manage') ? next() : res.redirect('./')), page('admin.html'));
   app.use('/auth-assets', express.static(PAGES, { index: false, extensions: [], setHeaders: r => r.setHeader('Cache-Control', 'no-cache') }));
 
   /* --- JSON API --- */

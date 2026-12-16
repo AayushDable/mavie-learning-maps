@@ -30,7 +30,7 @@ function guarded(btn, errEl, fn) {
   return async e => {
     e && e.preventDefault();
     errEl.textContent = ''; btn.disabled = true;
-    try { await fn(); } catch (err) { errEl.textContent = err.message; if (err.status === 401 && err.code === 'AUTH' && location.pathname !== '/login') location.href = '/login';
+    try { await fn(); } catch (err) { errEl.textContent = err.message; if (err.status === 401 && err.code === 'AUTH' && location.pathname !== 'login') location.href = 'login';
       else if (err.status === 401 && err.code === 'AUTH') backToSignIn(err.message); }
     finally { btn.disabled = false; }
   };
@@ -38,6 +38,6 @@ function guarded(btn, errEl, fn) {
 // The half-finished sign-in ended: reload the sign-in form and say why.
 function backToSignIn(message) {
   try { sessionStorage.setItem('authMsg', message === 'Please sign in.' ? 'Your session timed out. Sign in again.' : message); } catch {}
-  location.href = '/login';
+  location.href = 'login';
 }
-async function signOut() { try { await api('POST', '/api/auth/logout'); } catch {} location.href = '/login'; }
+async function signOut() { try { await api('POST', 'api/auth/logout'); } catch {} location.href = 'login'; }

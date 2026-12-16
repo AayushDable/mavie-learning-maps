@@ -6,14 +6,14 @@
   const realFetch=window.fetch.bind(window);
   window.fetch=async(...a)=>{
     const r=await realFetch(...a);
-    try{const u=new URL(typeof a[0]==='string'?a[0]:a[0].url,location.href);if(r.status===401&&u.origin===location.origin&&u.pathname.startsWith('/api/'))location.href='/login'}catch{}
+    try{const u=new URL(typeof a[0]==='string'?a[0]:a[0].url,location.href);if(r.status===401&&u.origin===location.origin&&u.pathname.startsWith('api/'))location.href='login'}catch{}
     return r;
   };
   document.addEventListener('DOMContentLoaded',()=>{
     const q=s=>document.querySelector(s),role=meta('mm-role');
     q('#whoami').textContent='Signed in as '+meta('mm-name')+(role==='admin'?' (admin)':'');
-    if(role==='admin'){q('#bAdmin').style.display='';q('#bAdmin').onclick=()=>{location.href='/admin'}}
-    q('#bAccount').onclick=()=>{location.href='/account'};
-    q('#bSignOut').onclick=async()=>{try{await realFetch('/api/auth/logout',{method:'POST'})}catch{}location.href='/login'};
+    if(role==='admin'){q('#bAdmin').style.display='';q('#bAdmin').onclick=()=>{location.href='admin'}}
+    q('#bAccount').onclick=()=>{location.href='account'};
+    q('#bSignOut').onclick=async()=>{try{await realFetch('api/auth/logout',{method:'POST'})}catch{}location.href='login'};
   });
 })();

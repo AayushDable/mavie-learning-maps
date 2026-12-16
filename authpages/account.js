@@ -9,7 +9,7 @@ function passwordForm() {
   const btn = h('button', { class: 'primary', type: 'submit' }, 'Change password');
   return h('form', { class: 'box', onsubmit: guarded(btn, err, async () => {
     if (nw.value !== nw2.value) throw new Error('The two new passwords do not match.');
-    await api('POST', '/api/auth/change-password', { currentPassword: cur.value, newPassword: nw.value });
+    await api('POST', 'api/auth/change-password', { currentPassword: cur.value, newPassword: nw.value });
     err.textContent = ''; err.className = 'err ok'; err.textContent = 'Password changed. Your other devices were signed out.';
     cur.value = nw.value = nw2.value = '';
   }) },
@@ -24,7 +24,7 @@ function recoveryForm() {
   const out = h('div');
   const btn = h('button', { type: 'submit' }, 'Generate new recovery codes');
   return h('form', { class: 'box', onsubmit: guarded(btn, err, async () => {
-    const r = await api('POST', '/api/auth/recovery-codes', { code: code.value });
+    const r = await api('POST', 'api/auth/recovery-codes', { code: code.value });
     code.value = '';
     out.replaceChildren(h('p', {}, 'Your old codes no longer work. Save these now, they are shown once:'), h('div', { class: 'codes' }, r.recoveryCodes.map(c => h('span', {}, c))));
   }) },
@@ -35,12 +35,12 @@ function recoveryForm() {
 
 (async () => {
   let me;
-  try { me = await api('GET', '/api/auth/me'); } catch { location.href = '/login'; return; }
+  try { me = await api('GET', 'api/auth/me'); } catch { location.href = 'login'; return; }
   const u = me.user;
   card.replaceChildren(
     h('header', { class: 'bar' }, h('h1', {}, 'My account'),
-      h('a', { href: '/' }, h('button', { type: 'button' }, '← Back to the app')),
-      u.role === 'admin' ? h('a', { href: '/admin' }, h('button', { type: 'button' }, 'Users')) : null,
+      h('a', { href: './' }, h('button', { type: 'button' }, '← Back to the app')),
+      u.role === 'admin' ? h('a', { href: 'admin' }, h('button', { type: 'button' }, 'Users')) : null,
       h('button', { type: 'button', onclick: signOut }, 'Sign out')),
     h('p', {}, 'Signed in as ', h('b', {}, u.username), ' · ', h('span', { class: 'pill ' + (u.role === 'admin' ? 'admin' : '') }, u.role === 'user' ? 'basic' : u.role),
       ' · two-step verification ', h('span', { class: 'pill ' + (u.mfaEnabled ? 'good' : 'warn') }, u.mfaEnabled ? 'on' : 'off')),

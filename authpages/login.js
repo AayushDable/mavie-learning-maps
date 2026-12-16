@@ -6,7 +6,7 @@ const show = (...kids) => { card.replaceChildren(brand(), ...kids); const f = ca
 // The server tells us what is still needed; each answer comes back with the next step.
 function route(res) {
   switch (res.next) {
-    case 'done': location.href = '/'; break;
+    case 'done': location.href = './'; break;
     case 'mfa': stepMfa(); break;
     case 'change-password': stepChange(); break;
     case 'mfa-setup': stepSetup(); break;
@@ -20,7 +20,7 @@ function stepLogin() {
   const err = h('div', { class: 'err', role: 'alert' });
   try { err.textContent = sessionStorage.getItem('authMsg') || ''; sessionStorage.removeItem('authMsg'); } catch {}
   const btn = h('button', { class: 'primary full', type: 'submit' }, 'Sign in');
-  const form = h('form', { onsubmit: guarded(btn, err, async () => route(await api('POST', '/api/auth/login', { username: user.value, password: pass.value }))) },
+  const form = h('form', { onsubmit: guarded(btn, err, async () => route(await api('POST', 'api/auth/login', { username: user.value, password: pass.value }))) },
     h('label', { for: 'u' }, 'Username'), user, h('label', { for: 'p' }, 'Password'), pass, err, btn,
     h('button', { class: 'link', type: 'button', onclick: stepForgot }, 'Forgot password?'),
     h('p', { class: 'note' }, 'Accounts are created by an administrator. Ask yours if you need one.'));
@@ -38,7 +38,7 @@ function stepForgot() {
   const err = h('div', { class: 'err', role: 'alert' });
   const btn = h('button', { class: 'primary full', type: 'submit' }, 'Ask for a reset');
   const form = h('form', { onsubmit: guarded(btn, err, async () => {
-    await api('POST', '/api/auth/forgot-password', { username: user.value, lostMfa: lost.checked });
+    await api('POST', 'api/auth/forgot-password', { username: user.value, lostMfa: lost.checked });
     sent('If that account exists, the administrator has been notified and will contact you.');
   }) },
     h('label', { for: 'fu' }, 'Username'), user,
@@ -52,11 +52,11 @@ function stepMfa() {
   const code = h('input', { id: 'c', class: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 11, placeholder: '000000', required: true });
   const err = h('div', { class: 'err', role: 'alert' });
   const btn = h('button', { class: 'primary full', type: 'submit' }, 'Verify');
-  const form = h('form', { onsubmit: guarded(btn, err, async () => route(await api('POST', '/api/auth/mfa/verify', { code: code.value }))) },
+  const form = h('form', { onsubmit: guarded(btn, err, async () => route(await api('POST', 'api/auth/mfa/verify', { code: code.value }))) },
     code, err, btn,
     h('p', { class: 'note' }, 'Lost your phone? Type one of your recovery codes here instead (format xxxxx-xxxxx). Each works once.'),
     h('button', { class: 'link', type: 'button', onclick: guarded(btn, err, async () => {
-      await api('POST', '/api/auth/lost-mfa');
+      await api('POST', 'api/auth/lost-mfa');
       sent('The administrator has been notified and will contact you.');
     }) }, 'Lost your authenticator and recovery codes?'),
     h('button', { class: 'link', type: 'button', onclick: signOut }, '← Use a different account'));
@@ -71,7 +71,7 @@ function stepChange() {
   const btn = h('button', { class: 'primary full', type: 'submit' }, 'Save password');
   const form = h('form', { onsubmit: guarded(btn, err, async () => {
     if (nw.value !== nw2.value) throw new Error('The two new passwords do not match.');
-    route(await api('POST', '/api/auth/change-password', { currentPassword: cur.value, newPassword: nw.value }));
+    route(await api('POST', 'api/auth/change-password', { currentPassword: cur.value, newPassword: nw.value }));
   }) },
     h('label', { for: 'cp' }, 'Temporary password'), cur,
     h('label', { for: 'np' }, 'New password (at least 10 characters)'), nw,
@@ -83,11 +83,11 @@ async function stepSetup() {
   const err = h('div', { class: 'err', role: 'alert' });
   show(h('h1', {}, 'Set up your authenticator'), h('p', {}, 'Preparing…'));
   let s;
-  try { s = await api('POST', '/api/auth/mfa/setup'); } catch (e) { if (e.code === 'AUTH') return backToSignIn(e.message); return show(h('h1', {}, 'Set up your authenticator'), h('div', { class: 'err' }, e.message)); }
+  try { s = await api('POST', 'api/auth/mfa/setup'); } catch (e) { if (e.code === 'AUTH') return backToSignIn(e.message); return show(h('h1', {}, 'Set up your authenticator'), h('div', { class: 'err' }, e.message)); }
   const code = h('input', { id: 'c', class: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 7, placeholder: '000000', required: true });
   const btn = h('button', { class: 'primary full', type: 'submit' }, 'Turn on two-step verification');
   const form = h('form', { onsubmit: guarded(btn, err, async () => {
-    const res = await api('POST', '/api/auth/mfa/confirm', { code: code.value });
+    const res = await api('POST', 'api/auth/mfa/confirm', { code: code.value });
     stepRecovery(res.recoveryCodes);
   }) },
     h('label', { for: 'c' }, '3. Enter the 6-digit code it shows'), code, err, btn);
@@ -101,7 +101,7 @@ async function stepSetup() {
 
 function stepRecovery(codes) {
   const saved = h('input', { type: 'checkbox', id: 'sv' });
-  const go = h('button', { class: 'primary full', disabled: true, onclick: () => { location.href = '/'; } }, 'Continue to Learning Map');
+  const go = h('button', { class: 'primary full', disabled: true, onclick: () => { location.href = './'; } }, 'Continue to Learning Map');
   saved.addEventListener('change', () => { go.disabled = !saved.checked; });
   const copy = h('button', { type: 'button', onclick: async e => { try { await navigator.clipboard.writeText(codes.join('\n')); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Select and copy them by hand'; } } }, 'Copy codes');
   show(h('h1', {}, 'Save your recovery codes'),
@@ -111,5 +111,5 @@ function stepRecovery(codes) {
 }
 
 (async () => {
-  try { route(await api('GET', '/api/auth/me')); } catch { stepLogin(); }
+  try { route(await api('GET', 'api/auth/me')); } catch { stepLogin(); }
 })();
