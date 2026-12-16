@@ -1,0 +1,59 @@
+services:
+  mavie-learning-maps:
+    # Build the image from the Dockerfile in the current directory
+    build: .
+    image: mavie-learning-maps:latest
+    container_name: mavie-learning-maps
+    # Restart automatically unless manually stopped
+    restart: unless-stopped
+
+    environment:
+      # Internal port the Express server listens on
+      PORT: "9090"
+
+      # Primary LLM provider settings (OpenAI-compatible endpoint)
+      LLM_API_KEY: ""
+      LLM_MODEL: "" # e.g., gpt-4o-mini or your provider's model ID
+      LLM_BASE_URL: "1" # Replace with full base URL, e.g., https://api.openai.com/v1
+
+      # Search / web enrichment API key (leave empty if unused)
+      EXA_API_KEY: ""
+
+      # Text-to-Speech (TTS) configuration
+      TTS_MODEL: ""
+      TTS_VOICE: ""
+      TTS_FORMAT: "" # e.g., pcm, mp3, wav
+      TTS_PCM_RATE: 48000
+
+      # PostgreSQL connection string & pool size
+      # Example: postgres://user:password@percona-pg:5432/dbname
+      DATABASE_URL: ""
+      PG_POOL_MAX: 10
+
+      # Session & cookie signing secret (generate a long random string)
+      APP_SECRET: ""
+
+      # Multi-Factor Authentication (TOTP) settings
+      MFA_REQUIRED: "false" # "true" or "false"
+      MFA_ISSUER: "Mavie Learning Maps"
+
+      # Set to 1 when running behind a single reverse proxy (e.g., Nginx)
+      # Required so secure cookies and client IPs work properly
+      TRUST_PROXY: 1
+
+      # Optional pre-seeded dev/admin username (leave empty in production if unused)
+      DEV_USERNAME: ""
+
+    # Expose port 9090 only to containers on the same Docker network (not the host)
+    # Use `ports: ["9090:9090"]` instead if Nginx runs directly on the host rather than in Docker
+    expose:
+      - "9090"
+
+    networks:
+      - lmap-internal
+
+networks:
+  # Attach to an existing external Docker network (must be created beforehand via: docker network create lmap-internal)
+  # Ensure your PostgreSQL container (e.g., percona-pg) and reverse proxy are also on this network
+  lmap-internal:
+    external: true
