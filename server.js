@@ -309,5 +309,5 @@ app.use(authErrorHandler);   // must come after every route
 try { await initDb(); await bootstrapAdmin(); }
 catch (err) { console.error('\nCannot start: ' + err.message + '\n'); process.exit(1); }
 app.listen(PORT, () => {
-  console.log(`Learning Map running at http://localhost:${PORT}`);
+  console.log(`Mavie Learning Maps running at http://localhost:${PORT}`);
 });

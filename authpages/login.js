@@ -1,6 +1,6 @@
 'use strict';
 const card = $('#card');
-const brand = () => h('div', { class: 'brand' }, '🧠 Learning Map');
+const brand = () => h('div', { class: 'brand' }, '🧠 Mavie: Learning Maps');
 const show = (...kids) => { card.replaceChildren(brand(), ...kids); const f = card.querySelector('input'); f && f.focus(); };
 
 // The server tells us what is still needed; each answer comes back with the next step.
@@ -60,7 +60,7 @@ function stepMfa() {
       sent('The administrator has been notified and will contact you.');
     }) }, 'Lost your authenticator and recovery codes?'),
     h('button', { class: 'link', type: 'button', onclick: signOut }, '← Use a different account'));
-  show(h('h1', {}, 'Two-step verification'), h('p', {}, 'Open your authenticator app and enter the 6-digit code for Learning Map.'), form);
+  show(h('h1', {}, 'Two-step verification'), h('p', {}, 'Open your authenticator app and enter the 6-digit code for Mavie Learning Maps.'), form);
 }
 
 function stepChange() {
@@ -101,7 +101,7 @@ async function stepSetup() {
 
 function stepRecovery(codes) {
   const saved = h('input', { type: 'checkbox', id: 'sv' });
-  const go = h('button', { class: 'primary full', disabled: true, onclick: () => { location.href = './'; } }, 'Continue to Learning Map');
+  const go = h('button', { class: 'primary full', disabled: true, onclick: () => { location.href = './'; } }, 'Continue to Mavie Learning Maps');
   saved.addEventListener('change', () => { go.disabled = !saved.checked; });
   const copy = h('button', { type: 'button', onclick: async e => { try { await navigator.clipboard.writeText(codes.join('\n')); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Select and copy them by hand'; } } }, 'Copy codes');
   show(h('h1', {}, 'Save your recovery codes'),

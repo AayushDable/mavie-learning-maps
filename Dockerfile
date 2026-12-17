@@ -1,4 +1,4 @@
-# Learning Map: Node.js server + static frontend
+# Mavie Learning Maps: Node.js server + static frontend
 FROM node:22-alpine
 
 WORKDIR /app

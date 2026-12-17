@@ -1,4 +1,4 @@
--- Learning Map auth schema. Created automatically at startup (CREATE ... IF NOT EXISTS),
+-- Mavie Learning Maps auth schema. Created automatically at startup (CREATE ... IF NOT EXISTS),
 -- or run it yourself:  psql "$DATABASE_URL" -f db/schema.sql
 CREATE TABLE IF NOT EXISTS app_users (
   id                   uuid PRIMARY KEY,

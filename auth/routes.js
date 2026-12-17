@@ -11,7 +11,7 @@ import { notifyAdmin } from './notify.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PAGES = path.join(__dirname, '..', 'authpages');
-const ISSUER = process.env.MFA_ISSUER || 'Learning Map';
+const ISSUER = process.env.MFA_ISSUER || 'Mavie Learning Maps';
 const MFA_REQUIRED = String(process.env.MFA_REQUIRED ?? 'true').toLowerCase() !== 'false';
 const COOKIE_SECURE = String(process.env.COOKIE_SECURE || '').toLowerCase() === 'true';
 
