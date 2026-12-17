@@ -396,11 +396,21 @@ $('#qIn').addEventListener('keydown',e=>{
 let qInside=true,qLastKey=0,qGhostT=0;
 function qGhostSet(){
   clearTimeout(qGhostT);const el=$('#quick');if(!el)return;
-  if(!quick.open||qInside){el.classList.remove('ghost');return}
+  if(!quick.open||qInside||qPinned){el.classList.remove('ghost');return}
   const wait=2500-(Date.now()-qLastKey);
   if(wait>0){el.classList.remove('ghost');qGhostT=setTimeout(qGhostSet,wait+20);return}
   el.classList.add('ghost');
 }
+/* pin: keeps the chat from fading when the pointer leaves it (remembered across sessions) */
+let qPinned=false;
+try{qPinned=LS.getItem('mm.qpin')==='1'}catch{}
+function qPinPaint(){
+  const b=$('#qPin');
+  b.setAttribute('aria-pressed',qPinned);
+  b.title=qPinned?'Pinned: stays in focus. Click to let it fade again':'Keep quick chat window in focus';
+}
+$('#qPin').onclick=()=>{qPinned=!qPinned;try{LS.setItem('mm.qpin',qPinned?'1':'0')}catch{}qPinPaint();qGhostSet()};
+qPinPaint();
 $('#quick').addEventListener('pointerenter',()=>{qInside=true;qGhostSet()});
 $('#quick').addEventListener('pointerleave',()=>{qInside=false;clearTimeout(qGhostT);qGhostT=setTimeout(qGhostSet,250)});
 /* ---------- add-on hooks (see ADDONS.md). Add-ons use only window.Mavie, so everything else here can be changed freely. ---------- */

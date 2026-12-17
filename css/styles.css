@@ -284,6 +284,7 @@ body.pagemode #nub.show{display:flex}
 #quick .qttl b{display:block;font-size:14px}
 #quick .qttl small{display:block;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #quick .qhead button{padding:2px 8px;line-height:1.4}
+#quick .qhead #qPin[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}/* pinned: same look as Voice on */
 #quickMsgs{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
 #quickMsgs .msg,#quickMsgs .lesson{font-size:14px;line-height:1.55}
 #quick .qbar{padding:8px 12px 12px;border-top:1px solid var(--line)}

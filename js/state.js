@@ -6,7 +6,7 @@ let sel=null,recs=[],undoStack=[];
 const busy=new Set();
 const view={x:40,y:40,k:1};
 const chat={messages:[],lastIn:0,lastOut:0,lastCached:0,totIn:0,totOut:0,warned:false};
-const teacher={open:false,focus:null,log:[],busy:false,draft:'',gen:0,stream:'',streamImgs:[],pending:[],greet:null};
+const teacher={open:false,focus:null,log:[],busy:false,draft:'',gen:0,stream:'',streamImgs:[],pending:[],greet:null,simSeen:-1,memos:[]};
 const quick={open:false,draft:'',unread:false};
 
 /* ---------- tree helpers ---------- */
