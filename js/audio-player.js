@@ -150,6 +150,28 @@ const TTS={
   seek(f){const a=this.el;if(!a||!isFinite(a.duration))return;a.currentTime=f*a.duration}
 };
 
+/* keyboard controls. One listener for the whole page, because there is only one shared player. */
+document.addEventListener('keydown',e=>{
+  if(TTS.status==='idle'||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;   /* no player: keys behave as usual */
+  const t=e.target,is=sel=>!!(t.closest&&t.closest(sel)),onSeek=is('.aud-seek');
+  if(!onSeek&&is('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;   /* the learner is typing */
+  const key=e.key.length===1?e.key.toLowerCase():e.key;
+  if(key===' '&&is('button,a,summary,[role="button"]'))return;   /* space already presses the focused button */
+  if(key==='Escape'){e.preventDefault();TTS.close();return}
+  if(TTS.status!=='ready')return;
+  switch(key){
+    case ' ':case 'k':if(!e.repeat)TTS.toggle();break;
+    case 'ArrowLeft':TTS.skip(-AUDIO_SKIP);break;
+    case 'ArrowRight':TTS.skip(AUDIO_SKIP);break;
+    case 'r':if(!e.repeat)TTS.restart();break;
+    case '<':TTS.setRate(TTS.rate-AUDIO_RATES.step);break;
+    case '>':TTS.setRate(TTS.rate+AUDIO_RATES.step);break;
+    default:return;
+  }
+  e.preventDefault();             /* stops the page scrolling */
+  if(onSeek)t.blur();             /* paint() does not move a focused seek bar */
+});
+
 /* the player element. `text` is the markdown to read (a string, or a function returning it). */
 function audioPlayer(text,opt={}){
   const get=typeof text==='function'?text:()=>text;
@@ -181,6 +203,8 @@ function audioPlayer(text,opt={}){
     ico('fwd','',`Forward ${AUDIO_SKIP} seconds`,()=>TTS.skip(AUDIO_SKIP)),
     seek,time,speed,
     ico('close','aud-x','Close player',()=>TTS.close()));
+  /* a mouse click must not leave focus on a player button, or the next space would press that button again */
+  bar.addEventListener('mousedown',e=>{if(e.target.closest('button')){e.preventDefault();if(document.activeElement===rateIn)rateIn.blur()}});
   if(opt.replay&&opt.reveal){   /* play it all again, with the text appearing as it is spoken */
     bar.insertBefore(h('button',{type:'button',class:'aud-replay',title:'Replay with the text appearing as it is spoken',onclick:()=>{
       const a=TTS.el;if(!a||TTS.key!==key)return;
