@@ -118,7 +118,7 @@ const TTS={
         this.ctl=new AbortController();
         let r;
         try{r=await fetch(`${backendUrl}/api/tts`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text}),signal:this.ctl.signal})}
-        catch(e){if(e.name==='AbortError')return;throw new Error('Could not reach the backend for speech.')}
+        catch(e){if(e.name==='AbortError')return;throw new Error('Could not connect for voice playback.')}
         if(!r.ok){let m='';try{const j=await r.json();m=(j.error&&j.error.message)||j.message||''}catch{}throw new Error(m||`Speech failed (status ${r.status}).`)}
         const blob=await r.blob();
         if(my!==this.job)return;

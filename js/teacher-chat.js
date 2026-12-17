@@ -308,7 +308,7 @@ async function teacherSend(text,images){
   }catch(e){
     if(gen===teacher.gen){
       let msg=e.message||String(e);
-      if(imgs.length)msg+='\n\nYou shared an image. If this keeps failing, check that your LLM_MODEL accepts images, then try attaching the picture as a file.';
+      if(imgs.length)msg+='\n\nYou shared an image. If this keeps failing, try attaching the picture as a file.';
       teacher.log.push({role:'error',content:msg});teacher.simSeen=-1;
     }
   }

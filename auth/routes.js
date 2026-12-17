@@ -163,7 +163,7 @@ export function mountAuth(app) {
     const token = SES.create(user.id, 'password');
     setCookie(req, res, token);
     req.user = user; req.session = SES.get(token); req.sessionToken = token;
-    res.json(me(req, nextStep(user, req.session)));
+    res.json(me(req, await advance(req, res)));   // signs them in fully if no MFA / password change is pending
   }));
 
   // Everything below needs at least a password-stage session.

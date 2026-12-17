@@ -85,6 +85,8 @@ function prepare(msgs){
   if(!cfg.cacheCtl)return msgs;
   return msgs.map((m,i)=>(typeof m.content==='string'&&(m.role==='system'||i===msgs.length-1))?{role:m.role,content:[{type:'text',text:m.content,cache_control:{type:'ephemeral'}}]}:m);
 }
+/* only the server's own plain messages are ever shown; anything else gets this */
+const SOMETHING_WRONG='Something went wrong. Please try again in a moment.';
 async function readSSE(r,onDelta){
   const rd=r.body.getReader(),dec=new TextDecoder();let buf='',content='',calls=[],usage=null,err=null;
   const line1=raw=>{
@@ -100,7 +102,7 @@ async function readSSE(r,onDelta){
   for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
     let i;while((i=buf.indexOf('\n'))>=0){line1(buf.slice(0,i));buf=buf.slice(i+1)}}
   line1(buf);
-  if(err&&!content&&!calls.length)throw new Error('API error: '+(err.message||(typeof err==='string'?err:JSON.stringify(err))));
+  if(err&&!content&&!calls.length)throw new Error(err.message||SOMETHING_WRONG);
   return{content,tool_calls:calls.filter(Boolean),usage};
 }
 let offChat=false;/* true while a request that is NOT part of the chat runs: it must not touch the context meter */
@@ -116,7 +118,7 @@ async function callLLM(msgs,tools,choice='auto',onDelta=null){
       body:JSON.stringify(reqBody)
     });
   }catch(e){
-    throw new Error('Could not reach the backend server. Ensure server.js is running.');
+    throw new Error('Could not connect. Check your internet connection and try again.');
   }
   const streaming=!!(onDelta&&r.ok&&r.body&&/text\/event-stream/i.test(r.headers.get('content-type')||''));
   const fromSSE=s=>({choices:[{message:{content:s.content,tool_calls:s.tool_calls.length?s.tool_calls:undefined}}],usage:s.usage});
@@ -124,7 +126,7 @@ async function callLLM(msgs,tools,choice='auto',onDelta=null){
   if(streaming)j=fromSSE(await readSSE(r,onDelta));
   else{txt=await r.text();try{j=JSON.parse(txt)}catch{}
     if(!j&&r.ok&&/^\s*data:/m.test(txt))j=fromSSE(await readSSE(new Response(txt),onDelta))}
-  if(!r.ok||(j&&j.error)){const em=j&&j.error&&(j.error.message||(typeof j.error==='string'?j.error:JSON.stringify(j.error)));throw new Error(`API error ${r.status}: ${em||txt.slice(0,200)}`)}
+  if(!r.ok||(j&&j.error))throw Object.assign(new Error((j&&j.error&&j.error.message)||SOMETHING_WRONG),{code:j&&j.error&&j.error.code});
   const msg=j&&j.choices&&j.choices[0]&&j.choices[0].message,c=msg&&msg.content;
   const wantsTools=!!(tools&&msg&&Array.isArray(msg.tool_calls)&&msg.tool_calls.length);
   if(!c&&!wantsTools)throw new Error('The model returned an empty response.');
@@ -154,7 +156,7 @@ async function callModel(msgs,choice='auto',onDelta=null){
   if(!toolsOk)return asMsg(await callLLM(msgs,null,'auto',onDelta));
   try{return asMsg(await callLLM(msgs,TEACHER_TOOLS,choice,onDelta))}
   catch(e){
-    if(!/tool|function|schema|support/i.test(e.message||''))throw e;
+    if(e.code!=='tools_unsupported')throw e;
     const m=asMsg(await callLLM(msgs,null,'auto',onDelta));/* if this also fails, tools were not the cause */
     toolsOk=false;toast('This model does not seem to support tools, so Prof. Mavie will answer from her own knowledge.');
     return m;

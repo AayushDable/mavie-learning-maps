@@ -9,7 +9,7 @@ RUN npm ci --omit=dev
 
 # Application files (.env, node_modules and other junk are excluded by .dockerignore)
 COPY server.js index.html ./
-COPY build-mavie.js mavie_v5.svg addons-loader.js ./
+COPY build-mavie.js mavie_v5.svg addons-loader.js safe-errors.js ./
 COPY css ./css
 COPY js ./js
 COPY auth ./auth

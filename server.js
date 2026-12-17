@@ -11,6 +11,7 @@ import { initDb } from './auth/store.js';
 import { isDev } from './auth/dev.js';
 import { bootstrapAdmin } from './auth/bootstrap.js';
 import { loadAddons } from './addons-loader.js';
+import { sendPublicError, pipeSafeSSE } from './safe-errors.js';
 
 dotenv.config();
 
@@ -71,6 +72,7 @@ app.use('/js', requireAuthPage, express.static(path.join(__dirname, 'js'), { dot
 
 // Image fetcher: the browser cannot download most web images itself (CORS), so the server does it.
 // Only public http(s) addresses are allowed, so this can never be used to reach your own network.
+class ImageError extends Error {}
 function isPrivateIp(ip) {
   if (net.isIPv4(ip)) {
     const [a, b] = ip.split('.').map(Number);
@@ -84,9 +86,9 @@ function isPrivateIp(ip) {
 }
 async function assertPublicUrl(raw) {
   const url = new URL(raw);
-  if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Only http(s) links are allowed.');
+  if (!['http:', 'https:'].includes(url.protocol)) throw new ImageError('Only http(s) links are allowed.');
   const addrs = await dns.lookup(url.hostname, { all: true });
-  if (!addrs.length || addrs.some(a => isPrivateIp(a.address))) throw new Error('That address is not allowed.');
+  if (!addrs.length || addrs.some(a => isPrivateIp(a.address))) throw new ImageError('That address is not allowed.');
   return url;
 }
 app.get('/api/image', async (req, res) => {
@@ -104,18 +106,19 @@ app.get('/api/image', async (req, res) => {
       if (r.status >= 300 && r.status < 400 && loc) { url = new URL(loc, u).href; continue; }
       break;
     }
-    if (!r || !r.ok) throw new Error('The site did not return the image (status ' + (r ? r.status : '?') + ').');
+    if (!r || !r.ok) throw new ImageError('The site did not return the image (status ' + (r ? r.status : '?') + ').');
     const type = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-    if (!type.startsWith('image/')) throw new Error('That link is not an image.');
+    if (!type.startsWith('image/')) throw new ImageError('That link is not an image.');
     const chunks = []; let size = 0;
     for await (const c of r.body) {
       size += c.length;
-      if (size > 12 * 1024 * 1024) throw new Error('That image is too large.');
+      if (size > 12 * 1024 * 1024) throw new ImageError('That image is too large.');
       chunks.push(c);
     }
     res.set({ 'Content-Type': type, 'Cache-Control': 'private, max-age=300' }).send(Buffer.concat(chunks));
   } catch (err) {
-    res.status(502).json({ error: { message: err.message || 'Could not fetch the image.' } });
+    if (!(err instanceof ImageError)) console.error('[image]', err);
+    res.status(502).json({ error: { message: err instanceof ImageError ? err.message : 'Could not fetch the image.' } });
   }
 });
 
@@ -126,7 +129,7 @@ app.post('/api/chat', async (req, res) => {
   const model = process.env.LLM_MODEL;
 
   if (!apiKey || !model) {
-    return res.status(500).json({ error: { message: 'Backend is missing LLM_API_KEY or LLM_MODEL in .env' } });
+    return sendPublicError(res, 'ai', 503, 'Backend is missing LLM_API_KEY or LLM_MODEL in .env');
   }
 
   const wantsStream = req.body.stream === true;
@@ -163,20 +166,23 @@ app.post('/api/chat', async (req, res) => {
         'X-Accel-Buffering': 'no' // stops nginx-style proxies from buffering
       });
       res.flushHeaders();
-      for await (const chunk of upstream.body) res.write(chunk);
+      await pipeSafeSSE(upstream.body, res);
       return res.end();
     }
 
     // Non-streaming (and errors): same as before
-    const data = await upstream.json();
-    if (!upstream.ok || data.error) {
-      return res.status(upstream.status || 500).json(data);
+    const data = await upstream.json().catch(() => null); // some failures come back as HTML
+    if (!upstream.ok || !data || data.error) {
+      const status = upstream.ok ? Number(data?.error?.code) || 502 : upstream.status;
+      // The app retries without tools for models that can't use them, so it needs to know that one case.
+      const noTools = req.body.tools?.length && [400, 404, 422].includes(status) && /tool|function|schema/i.test(data?.error?.message || '');
+      return sendPublicError(res, 'ai', status, data?.error || data, noTools ? 'tools_unsupported' : undefined);
     }
     res.json(data);
   } catch (err) {
     if (ac.signal.aborted) return;                       // client left, nothing to send
-    if (res.headersSent) return res.end();               // failed mid-stream: just close
-    res.status(502).json({ error: { message: 'Failed to reach upstream LLM API: ' + err.message } });
+    if (res.headersSent) { console.error('[ai] stream failed:', err); return res.end(); }
+    sendPublicError(res, 'ai', 502, err);
   }
 });
 
@@ -218,7 +224,7 @@ app.post('/api/tts', async (req, res) => {
   const fmt = String(process.env.TTS_FORMAT || 'mp3').toLowerCase() === 'pcm' ? 'pcm' : 'mp3';
   const rate = Number(process.env.TTS_PCM_RATE) || 24000;
   if (!apiKey || !model) {
-    return res.status(500).json({ error: { message: 'Backend is missing LLM_API_KEY or TTS_MODEL in .env' } });
+    return sendPublicError(res, 'speech', 503, 'Backend is missing LLM_API_KEY or TTS_MODEL in .env');
   }
   let text = String(req.body.text || '').trim();
   if (!text) return res.status(400).json({ error: { message: 'There is no text to read.' } });
@@ -264,8 +270,7 @@ app.post('/api/tts', async (req, res) => {
   } catch (err) {
     ac.abort();
     if (res.headersSent || res.writableEnded) return;
-    res.status(err.status && err.status >= 400 && err.status < 600 ? err.status : 502)
-      .json({ error: { message: err.message || 'Could not reach the speech provider.' } });
+    sendPublicError(res, 'speech', err.status, err);
   }
 });
 
@@ -294,13 +299,13 @@ app.post('/api/exa', async (req, res) => {
       })
     });
 
-    const data = await upstream.json();
-    if (!upstream.ok) {
-      return res.status(upstream.status).json(data);
+    const data = await upstream.json().catch(() => null);
+    if (!upstream.ok || !data) {
+      return sendPublicError(res, 'search', upstream.ok ? 502 : upstream.status, data);
     }
     res.json(data);
   } catch (err) {
-    res.status(502).json({ error: 'Failed to reach Exa API: ' + err.message });
+    sendPublicError(res, 'search', 502, err);
   }
 });
 

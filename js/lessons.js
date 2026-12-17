@@ -11,10 +11,10 @@ async function exaSearch(q,opt={}){
       body:JSON.stringify({query:q,numResults:Math.min(10,Math.max(1,opt.n||cfg.exaN||5)),imageLinks:opt.imageLinks??3})
     });
   }catch(e){
-    throw new Error('Could not reach backend for Exa search.');
+    throw new Error('Could not connect to web search.');
   }
   const t=await r.text();let j=null;try{j=JSON.parse(t)}catch{}
-  if(!r.ok)throw new Error(`Exa error ${r.status}: ${(j&&(j.error||j.message))||t.slice(0,160)}`);
+  if(!r.ok)throw new Error((j&&j.error&&j.error.message)||'Web search is unavailable right now.');
   const res=((j&&j.results)||[]).filter(x=>x&&/^https?:\/\//i.test(x.url||''));
   const seen=new Set(),images=[];
   for(const x of res){for(const u of [x.image,...((x.extras&&x.extras.imageLinks)||[])]){
